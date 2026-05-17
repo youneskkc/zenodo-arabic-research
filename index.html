@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البحوث العربية على Zenodo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a5276;
+            --primary-light: #2980b9;
+            --accent: #e67e22;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --border: #e0e4e8;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --shadow-hover: 0 4px 20px rgba(0,0,0,0.12);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 40px 20px 50px;
+            text-align: center;
+            position: relative;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: var(--bg);
+            border-radius: 50% 50% 0 0;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .header .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .header .logo-row img {
+            height: 40px;
+            filter: brightness(0) invert(1);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-top: -10px;
+            margin-bottom: 24px;
+        }
+        .search-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Tajawal', sans-serif;
+            transition: border-color 0.2s;
+            direction: rtl;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+        .search-btn {
+            padding: 14px 32px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Tajawal', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .search-btn:hover { background: var(--primary-light); }
+        .search-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover { border-color: var(--primary-light); color: var(--primary-light); }
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .sort-select {
+            margin-right: auto;
+            padding: 8px 14px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            direction: rtl;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 0 4px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .stats-bar .count {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Results */
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.2s, transform 0.2s;
+            border-right: 4px solid var(--primary);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            line-height: 1.5;
+        }
+        .card-title:hover { color: var(--primary-light); text-decoration: underline; }
+        .card-type {
+            padding: 4px 12px;
+            background: #eaf2f8;
+            color: var(--primary-light);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .card-authors {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+        .card-desc {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #555;
+            margin-bottom: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        .card-meta span { display: flex; align-items: center; gap: 4px; }
+        .card-doi {
+            color: var(--accent);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .card-doi:hover { text-decoration: underline; }
+        .card-keywords {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .keyword-tag {
+            padding: 3px 10px;
+            background: #fef5e7;
+            color: var(--accent);
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 30px;
+            padding-bottom: 40px;
+        }
+        .page-btn {
+            padding: 10px 18px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .page-btn:hover { border-color: var(--primary-light); color: var(--primary-light); }
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-light);
+        }
+        .empty-state svg { width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.4; }
+        .empty-state h3 { font-size: 1.3rem; margin-bottom: 8px; }
+
+        /* Error */
+        .error-state {
+            background: #fde8e8;
+            color: #c0392b;
+            padding: 16px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.6rem; }
+            .card { padding: 18px; }
+            .search-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo-row">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2"/>
+            <text x="20" y="25" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Z</text>
+        </svg>
+        <h1>البحوث العربية على Zenodo</h1>
+    </div>
+    <p>محرك بحث مخصص للبحوث والمنشورات الأكاديمية باللغة العربية</p>
+</div>
+
+<div class="container">
+    <!-- Search -->
+    <div class="search-section">
+        <div class="search-row">
+            <input type="text" class="search-input" id="searchInput" placeholder="ابحث في البحوث العربية... (مثال: الذكاء الاصطناعي، الطب، الهندسة)" />
+            <button class="search-btn" id="searchBtn" onclick="search(1)">بحث</button>
+        </div>
+        <div class="filters">
+            <span class="filter-label">تصفية حسب النوع:</span>
+            <button class="filter-btn active" data-type="" onclick="setType(this)">الكل</button>
+            <button class="filter-btn" data-type="publication-article" onclick="setType(this)">مقالات</button>
+            <button class="filter-btn" data-type="publication-thesis" onclick="setType(this)">رسائل جامعية</button>
+            <button class="filter-btn" data-type="publication-conferencepaper" onclick="setType(this)">أوراق مؤتمرات</button>
+            <button class="filter-btn" data-type="publication-preprint" onclick="setType(this)">مسودات أولية</button>
+            <button class="filter-btn" data-type="dataset" onclick="setType(this)">مجموعات بيانات</button>
+            <select class="sort-select" id="sortSelect" onchange="search(1)">
+                <option value="-mostrecent">الأحدث أولاً</option>
+                <option value="bestmatch">الأكثر صلة</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar" id="statsBar" style="display:none;">
+        <span>عدد النتائج: <span class="count" id="totalResults">0</span></span>
+        <span>صفحة <span class="count" id="currentPage">1</span> من <span class="count" id="totalPages">1</span></span>
+    </div>
+
+    <!-- Error -->
+    <div class="error-state" id="errorState" style="display:none;"></div>
+
+    <!-- Results -->
+    <div class="results" id="results"></div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading" style="display:none;">
+        <div class="spinner"></div>
+        <p>جاري البحث في Zenodo...</p>
+    </div>
+
+    <!-- Empty -->
+    <div class="empty-state" id="emptyState" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <h3>لا توجد نتائج</h3>
+        <p>جرّب كلمات بحث مختلفة أو غيّر الفلاتر</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination" style="display:none;"></div>
+</div>
+
+<script>
+const API_BASE = 'https://zenodo.org/api';
+const PAGE_SIZE = 25;
+let currentType = '';
+let lastQuery = '';
+
+// Default search: Arabic language OR arabic/arab keywords
+function buildQuery(userQuery) {
+    const parts = [];
+
+    // Always include arabic/arabic keywords
+    parts.push('(arabic OR arab)');
+
+    // Include Arabic language
+    parts.push('metadata.language:ara');
+
+    if (userQuery && userQuery.trim()) {
+        parts.push('(' + userQuery.trim() + ')');
+    }
+
+    return parts.join(' AND ') ;
+}
+
+function setType(btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType = btn.dataset.type;
+    search(1);
+}
+
+async function search(page = 1) {
+    const userQuery = document.getElementById('searchInput').value;
+    const sort = document.getElementById('sortSelect').value;
+
+    lastQuery = userQuery;
+    const query = buildQuery(userQuery);
+
+    const resultsEl = document.getElementById('results');
+    const loadingEl = document.getElementById('loading');
+    const emptyEl = document.getElementById('emptyState');
+    const errorEl = document.getElementById('errorState');
+    const statsEl = document.getElementById('statsBar');
+    const paginationEl = document.getElementById('pagination');
+    const searchBtn = document.getElementById('searchBtn');
+
+    // Reset
+    resultsEl.innerHTML = '';
+    emptyEl.style.display = 'none';
+    errorEl.style.display = 'none';
+    statsEl.style.display = 'none';
+    paginationEl.style.display = 'none';
+    loadingEl.style.display = 'block';
+    searchBtn.disabled = true;
+
+    try {
+        let url = `${API_BASE}/records?q=${encodeURIComponent(query)}&page=${page}&size=${PAGE_SIZE}&sort=${sort}&all_versions=false`;
+        if (currentType) {
+            url += `&type=${currentType.split('-')[0]}`;
+            const subtype = currentType.split('-').slice(1).join('-');
+            if (subtype) url += `&subtype=${subtype.replace(/-/g, '')}`;
+        }
+
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`خطأ في الاتصال: ${resp.status}`);
+        const data = await resp.json();
+
+        loadingEl.style.display = 'none';
+        searchBtn.disabled = false;
+
+        const total = data.hits?.total || 0;
+        const records = data.hits?.hits || [];
+
+        if (total === 0) {
+            emptyEl.style.display = 'block';
+            return;
+        }
+
+        // Stats
+        statsEl.style.display = 'flex';
+        document.getElementById('totalResults').textContent = total.toLocaleString('ar');
+        const totalPages = Math.min(Math.ceil(total / PAGE_SIZE), 400); // Zenodo max pages
+        document.getElementById('currentPage').textContent = page;
+        document.getElementById('totalPages').textContent = totalPages;
+
+        // Render cards
+        records.forEach(r => {
+            const card = createCard(r);
+            resultsEl.innerHTML += card;
+        });
+
+        // Pagination
+        renderPagination(page, totalPages);
+
+    } catch (err) {
+        loadingEl.style.display = 'none';
+        searchBtn.disabled = false;
+        errorEl.style.display = 'block';
+        errorEl.textContent = 'حدث خطأ أثناء البحث: ' + err.message;
+    }
+}
+
+function createCard(r) {
+    const meta = r.metadata || {};
+    const title = escapeHtml(meta.title || 'بدون عنوان');
+    const authors = (meta.creators || []).map(c => escapeHtml(c.name || '')).filter(Boolean).join('، ');
+    let desc = meta.description || '';
+    desc = stripHtml(desc).substring(0, 300);
+
+    const pubDate = meta.publication_date || (r.created ? r.created.substring(0, 10) : '');
+    const doi = r.doi ? `https://doi.org/${r.doi}` : '';
+    const url = r.links?.self_html || r.links?.self || '';
+    const type = meta.resource_type?.title_ar || meta.resource_type?.title || '';
+    const lang = meta.language || '';
+    const keywords = (meta.keywords || []).slice(0, 5).map(k => escapeHtml(k));
+    const stats = r.stats || {};
+    const views = stats.views || 0;
+    const downloads = stats.downloads || 0;
+
+    return `
+    <div class="card">
+        <div class="card-header">
+            <a class="card-title" href="${url}" target="_blank" rel="noopener">${title}</a>
+            ${type ? `<span class="card-type">${escapeHtml(type)}</span>` : ''}
+        </div>
+        ${authors ? `<div class="card-authors">👤 ${authors}</div>` : ''}
+        ${desc ? `<div class="card-desc">${escapeHtml(desc)}</div>` : ''}
+        ${keywords.length ? `<div class="card-keywords">${keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('')}</div>` : ''}
+        <div class="card-footer">
+            <div class="card-meta">
+                ${pubDate ? `<span>📅 ${pubDate}</span>` : ''}
+                ${lang ? `<span>🌐 ${escapeHtml(lang)}</span>` : ''}
+                <span>👁 ${views.toLocaleString()}</span>
+                <span>📥 ${downloads.toLocaleString()}</span>
+            </div>
+            ${doi ? `<a class="card-doi" href="${doi}" target="_blank" rel="noopener">DOI ↗</a>` : ''}
+        </div>
+    </div>`;
+}
+
+function renderPagination(current, total) {
+    const el = document.getElementById('pagination');
+    if (total <= 1) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    el.innerHTML = '';
+
+    // Prev
+    const prev = document.createElement('button');
+    prev.className = 'page-btn';
+    prev.textContent = 'السابق';
+    prev.disabled = current <= 1;
+    prev.onclick = () => { search(current - 1); window.scrollTo({top: 0, behavior: 'smooth'}); };
+    el.appendChild(prev);
+
+    // Page numbers
+    const pages = getPageNumbers(current, total);
+    pages.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (p === current ? ' active' : '');
+        btn.textContent = p;
+        if (p !== '...') {
+            btn.onclick = () => { search(p); window.scrollTo({top: 0, behavior: 'smooth'}); };
+        } else {
+            btn.disabled = true;
+            btn.style.border = 'none';
+            btn.style.padding = '10px 8px';
+        }
+        el.appendChild(btn);
+    });
+
+    // Next
+    const next = document.createElement('button');
+    next.className = 'page-btn';
+    next.textContent = 'التالي';
+    next.disabled = current >= total;
+    next.onclick = () => { search(current + 1); window.scrollTo({top: 0, behavior: 'smooth'}); };
+    el.appendChild(next);
+}
+
+function getPageNumbers(current, total) {
+    const pages = [];
+    const range = 3;
+    const start = Math.max(1, current - range);
+    const end = Math.min(total, current + range);
+
+    if (start > 1) {
+        pages.push(1);
+        if (start > 2) pages.push('...');
+    }
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (end < total) {
+        if (end < total - 1) pages.push('...');
+        pages.push(total);
+    }
+    return pages;
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function stripHtml(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+}
+
+// Enter key
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') search(1);
+});
+
+// Initial load
+search(1);
+</script>
+
+</body>
+</html>
